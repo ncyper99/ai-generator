@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ AI Generator – 4K Bild & 30s Video</title>
+<style>
+:root {
+  --bg:#0d0d1a; --card:#13132a; --card2:#1a1a35; --border:#2a2a55;
+  --accent:#7c3aed; --accent2:#a855f7; --cyan:#06b6d4;
+  --text:#e2e8f0; --muted:#94a3b8; --green:#10b981; --red:#ef4444; --yellow:#f59e0b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+
+/* Header */
+header{background:linear-gradient(135deg,#0d0d1a,#1a0a2e 50%,#0d1a2e);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{font-size:1.25rem;font-weight:800;background:linear-gradient(135deg,#a855f7,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.tabs{display:flex;gap:6px;background:var(--card);padding:4px;border-radius:12px;border:1px solid var(--border)}
+.tab-btn{padding:8px 20px;border:none;border-radius:8px;cursor:pointer;font-size:.88rem;font-weight:600;transition:all .2s;background:transparent;color:var(--muted)}
+.tab-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 2px 12px rgba(124,58,237,.4)}
+.tab-btn:hover:not(.active){color:var(--text);background:var(--card2)}
+
+/* Layout */
+.main{max-width:1380px;margin:0 auto;padding:22px;display:grid;grid-template-columns:400px 1fr;gap:22px;align-items:start}
+@media(max-width:860px){.main{grid-template-columns:1fr;padding:14px}}
+
+/* Panels */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:16px}
+.panel:last-child{margin-bottom:0}
+.ph{padding:12px 16px;background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(6,182,212,.08));border-bottom:1px solid var(--border);font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2);display:flex;align-items:center;gap:8px}
+.pb{padding:16px;display:flex;flex-direction:column;gap:14px}
+
+/* Form */
+label{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:5px}
+textarea,input[type=text],input[type=password],select{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:9px;color:var(--text);padding:9px 13px;font-size:.88rem;font-family:inherit;transition:border-color .2s,box-shadow .2s;outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(168,85,247,.12)}
+textarea{resize:vertical;min-height:95px}
+select option{background:#1a1a35}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+
+/* Tags */
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{padding:3px 9px;background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.28);border-radius:20px;font-size:.72rem;cursor:pointer;color:var(--accent2);transition:all .15s;user-select:none}
+.tag:hover{background:rgba(124,58,237,.3);border-color:var(--accent2)}
+
+/* Upload */
+.upload-zone{border:2px dashed var(--border);border-radius:11px;padding:20px;text-align:center;cursor:pointer;transition:all .2s;position:relative;background:rgba(124,58,237,.03)}
+.upload-zone:hover,.upload-zone.dov{border-color:var(--accent2);background:rgba(124,58,237,.08)}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-icon{font-size:2rem;margin-bottom:6px}
+.upload-text{font-size:.82rem;color:var(--cyan);font-weight:600}
+.upload-hint{font-size:.72rem;color:var(--muted);margin-top:3px}
+.upload-preview{width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin-top:8px;display:none}
+
+/* Buttons */
+.btn-gen{width:100%;padding:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:11px;color:#fff;font-size:.97rem;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-gen:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(124,58,237,.4)}
+.btn-gen:active{transform:translateY(0)}
+.btn-gen:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-gen.vid{background:linear-gradient(135deg,#0891b2,#7c3aed)}
+.btn-sec{padding:7px 14px;background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.8rem;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn-sec:hover{border-color:var(--accent2);color:var(--accent2)}
+.btn-icon{padding:7px 11px;background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:.95rem;cursor:pointer;transition:all .15s}
+.btn-icon:hover{color:var(--accent2);border-color:var(--accent2)}
+.prow{display:flex;gap:7px;align-items:flex-start}
+.prow textarea{flex:1}
+
+/* Results */
+.results{background:var(--card);border:1px solid var(--border);border-radius:14px;min-height:480px;display:flex;flex-direction:column}
+.rh{padding:12px 16px;background:linear-gradient(135deg,rgba(6,182,212,.1),rgba(124,58,237,.07));border-bottom:1px solid var(--border);font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;justify-content:space-between}
+.rb{flex:1;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+
+/* Empty */
+.empty{text-align:center;color:var(--muted);padding:40px}
+.empty-icon{font-size:3.5rem;margin-bottom:14px;opacity:.35}
+
+/* Loader */
+.loader{display:none;flex-direction:column;align-items:center;gap:14px;padding:40px}
+.loader.on{display:flex}
+.spin{width:52px;height:52px;border:3px solid var(--border);border-top-color:var(--accent2);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pbar{width:180px;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,var(--accent),var(--cyan));border-radius:2px;animation:pf 3s ease-in-out infinite}
+@keyframes pf{0%{width:0}50%{width:70%}100%{width:95%}}
+
+/* Image grid */
+.igrid{display:grid;gap:10px;width:100%}
+.igrid.c1{grid-template-columns:1fr}
+.igrid.c2{grid-template-columns:1fr 1fr}
+.igrid.c3{grid-template-columns:1fr 1fr 1fr}
+.igrid.c4{grid-template-columns:1fr 1fr}
+.icard{position:relative;border-radius:10px;overflow:hidden;background:var(--card2);border:1px solid var(--border)}
+.icard img{width:100%;display:block;transition:transform .3s}
+.icard:hover img{transform:scale(1.02)}
+.iactions{position:absolute;bottom:0;left:0;right:0;padding:10px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:flex;gap:6px;opacity:0;transition:opacity .2s}
+.icard:hover .iactions{opacity:1}
+.iab{padding:5px 10px;border:none;border-radius:5px;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .15s}
+.iab.dl{background:var(--green);color:#fff}
+.iab.tv{background:var(--accent);color:#fff}
+.iab.fs{background:rgba(255,255,255,.15);color:#fff;backdrop-filter:blur(4px)}
+
+/* Video */
+.vplayer{width:100%;border-radius:10px;border:1px solid var(--border);background:#000}
+.vactions{display:flex;gap:10px;margin-top:10px;justify-content:center}
+
+/* Alert */
+.alert{padding:11px 14px;border-radius:9px;font-size:.82rem;line-height:1.5}
+.ae{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.28);color:#fca5a5}
+.aw{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.28);color:#fcd34d}
+.ai{background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.28);color:#67e8f9}
+.as{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.28);color:#6ee7b7}
+
+/* Collapsible */
+.coll-btn{background:none;border:none;color:var(--muted);font-size:.78rem;cursor:pointer;display:flex;align-items:center;gap:5px;padding:0;font-family:inherit;transition:color .15s}
+.coll-btn:hover{color:var(--accent2)}
+.coll-body{display:none;margin-top:9px}
+.coll-body.open{display:block}
+.arr{transition:transform .2s;display:inline-block}
+.arr.open{transform:rotate(90deg)}
+
+/* History */
+.hstrip{display:flex;gap:7px;overflow-x:auto;padding:3px 0}
+.hthumb{width:52px;height:52px;border-radius:7px;object-fit:cover;cursor:pointer;border:2px solid transparent;transition:border-color .15s;flex-shrink:0}
+.hthumb:hover{border-color:var(--accent2)}
+
+/* Fullscreen */
+.fso{display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:9999;align-items:center;justify-content:center;cursor:zoom-out}
+.fso.on{display:flex}
+.fso img{max-width:95vw;max-height:95vh;object-fit:contain;border-radius:8px}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;background:rgba(6,182,212,.12);border:1px solid rgba(6,182,212,.28);border-radius:20px;font-size:.68rem;color:var(--cyan);font-weight:700}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+</style>
+</head>
+<body>
+
+<!-- Fullscreen -->
+<div class="fso" id="fso" onclick="closeFull()">
+  <img id="fsi" src="" alt="">
+</div>
+
+<!-- Header -->
+<header>
+  <div class="logo">✨ AI Generator &nbsp;<span style="font-size:.7rem;color:var(--muted);font-weight:400;-webkit-text-fill-color:var(--muted)">4K Bild &amp; 30s Video</span></div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('img')" id="t-img">🖼️ 4K Bild</button>
+    <button class="tab-btn" onclick="switchTab('vid')" id="t-vid">🎬 30s Video</button>
+  </div>
+</header>
+
+<div class="main">
+
+<!-- ═══════════════ LEFT ═══════════════ -->
+<div id="left">
+
+<!-- ── IMAGE TAB ── -->
+<div id="p-img">
+
+  <div class="panel">
+    <div class="pb" style="padding:13px 16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div>
+          <div style="font-size:.85rem;font-weight:700;margin-bottom:3px">🖼️ 4K Bild-Generator</div>
+          <div style="font-size:.75rem;color:var(--muted)">Pollinations.AI (kostenlos, kein Key nötig) · Optional: Google Imagen 4</div>
+        </div>
+        <span class="badge">⚡ Pollinations.AI</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ph">💬 Prompt</div>
+    <div class="pb">
+      <div>
+        <label>Beschreibe dein Bild</label>
+        <div class="prow">
+          <textarea id="iPrompt" placeholder="z.B. 'A futuristic city at night, neon lights, 4K ultra detailed, cinematic'"></textarea>
+          <button class="btn-icon" onclick="rndImg()" title="Zufalls-Prompt">🎲</button>
+        </div>
+      </div>
+      <div>
+        <label>Schnell-Tags</label>
+        <div class="tags">
+          <span class="tag" onclick="addT(this,'iPrompt')">4K ultra detailed</span>
+          <span class="tag" onclick="addT(this,'iPrompt')">cinematic lighting</span>
+          <span class="tag" onclick="addT(this,'iPrompt')">photorealistic</span>
+          <span class="tag" onclick="addT(this,'iPrompt')">hyper realistic</span>
+          <span class="tag" onclick="addT(this,'iPrompt')">sharp focus</span>
+          <span class="tag" onclick="addT(this,'iPrompt')">golden hour</span>
+          <span class="tag" onclick="addT(this,'iPrompt')">bokeh background</span>
+          <span class="tag" onclick="addT(this,'iPrompt')">award winning photography</span>
+          <span class="tag" onclick="addT(this,'iPrompt')">8K resolution</span>
+          <span class="tag" onclick="addT(this,'iPrompt')">masterpiece</span>
+          <span class="tag" onclick="addT(this,'iPrompt')">dramatic atmosphere</span>
+          <span class="tag" onclick="addT(this,'iPrompt')">studio lighting</span>
+        </div>
+      </div>
+      <div>
+        <button class="coll-btn" onclick="toggleColl('negBody','negArr')">
+          <span class="arr" id="negArr">▶</span> Negativer Prompt (was vermeiden?)
+        </button>
+        <div class="coll-body" id="negBody">
+          <textarea id="iNeg" style="min-height:55px;margin-top:0" placeholder="z.B. blurry, low quality, distorted, watermark..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ph">🖼️ Referenzbild hochladen (optional – Image-to-Image)</div>
+    <div class="pb">
+      <div class="upload-zone" id="iZone"
+           ondragover="dov(event,'iZone')" ondragleave="dol('iZone')" ondrop="dop(event,'iFile','iPrev','iZone')">
+        <input type="file" id="iFile" accept="image/*" onchange="prevImg('iFile','iPrev','iInfo','iClear')">
+        <div class="upload-icon">🖼️</div>
+        <div class="upload-text">Klicken oder Bild hierher ziehen</div>
+        <div class="upload-hint">PNG, JPG, WEBP – max. 10 MB</div>
+        <img id="iPrev" class="upload-preview" alt="">
+      </div>
+      <div id="iInfo" style="font-size:.75rem;color:var(--muted);display:none"></div>
+      <button class="btn-sec" id="iClear" style="display:none" onclick="clearImg('iFile','iPrev','iInfo','iClear')">✕ Bild entfernen</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ph">⚙️ Einstellungen</div>
+    <div class="pb">
+      <div class="row2">
+        <div>
+          <label>Seitenverhältnis</label>
+          <select id="iAspect">
+            <option value="1:1">1:1 – Quadrat</option>
+            <option value="16:9" selected>16:9 – Widescreen</option>
+            <option value="9:16">9:16 – Portrait</option>
+            <option value="4:3">4:3 – Standard</option>
+            <option value="3:4">3:4 – Portrait</option>
+          </select>
+        </div>
+        <div>
+          <label>Stil</label>
+          <select id="iStyle">
+            <option value="">Kein Stil</option>
+            <option value="photorealistic, hyperrealistic photography">Fotorealistisch</option>
+            <option value="cinematic film still, movie scene">Cinematic</option>
+            <option value="digital art, concept art">Digital Art</option>
+            <option value="anime, manga style">Anime</option>
+            <option value="oil painting, classical art">Ölgemälde</option>
+            <option value="watercolor painting">Aquarell</option>
+            <option value="3D render, octane render">3D Render</option>
+            <option value="pixel art, 8-bit">Pixel Art</option>
+            <option value="cyberpunk, neon lights, futuristic">Cyberpunk</option>
+            <option value="fantasy art, magical, epic">Fantasy</option>
+            <option value="dark fantasy, gothic, dramatic">Dark Fantasy</option>
+          </select>
+        </div>
+      </div>
+      <div class="row3">
+        <div>
+          <label>Qualität</label>
+          <select id="iQual">
+            <option value="detailed">Standard</option>
+            <option value="4K ultra detailed, high resolution" selected>Hoch (4K)</option>
+            <option value="8K ultra detailed, masterpiece, best quality">Ultra (4K+)</option>
+          </select>
+        </div>
+        <div>
+          <label>Anzahl</label>
+          <select id="iCount">
+            <option value="1" selected>1 Bild</option>
+            <option value="2">2 Bilder</option>
+            <option value="3">3 Bilder</option>
+            <option value="4">4 Bilder</option>
+          </select>
+        </div>
+        <div>
+          <label>KI-Modell</label>
+          <select id="iModel">
+            <option value="flux" selected>Flux (Beste)</option>
+            <option value="flux-realism">Flux Realism</option>
+            <option value="flux-anime">Flux Anime</option>
+            <option value="flux-3d">Flux 3D</option>
+            <option value="turbo">Turbo (Schnell)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-gen" id="iBtn" onclick="genImages()">✨ 4K Bild generieren</button>
+
+  <div class="panel" style="margin-top:16px">
+    <div class="ph">🔑 Google Imagen 4 (optional, Premium)</div>
+    <div class="pb">
+      <div class="alert ai">ℹ️ Pollinations.AI ist kostenlos &amp; sofort nutzbar. Google Imagen 4 erfordert einen API Key mit aktiviertem Billing.<br><a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--cyan)">→ Google AI Studio API Key holen</a></div>
+      <div>
+        <label>Google API Key (optional)</label>
+        <input type="password" id="iApiKey" placeholder="AIza..." autocomplete="off">
+      </div>
+    </div>
+  </div>
+
+</div><!-- /p-img -->
+
+<!-- ── VIDEO TAB ── -->
+<div id="p-vid" style="display:none">
+
+  <div class="panel">
+    <div class="pb" style="padding:13px 16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div>
+          <div style="font-size:.85rem;font-weight:700;margin-bottom:3px">🎬 30s Video-Generator</div>
+          <div style="font-size:.75rem;color:var(--muted)">Runway ML Gen-4 API · API Key erforderlich</div>
+        </div>
+        <span class="badge" style="color:var(--yellow);border-color:rgba(245,158,11,.28);background:rgba(245,158,11,.1)">🎬 Runway ML</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ph">🔑 Runway ML API Key</div>
+    <div class="pb">
+      <div>
+        <label>API Key</label>
+        <input type="password" id="vApiKey" placeholder="key_..." autocomplete="off">
+      </div>
+      <div style="font-size:.75rem;color:var(--muted)">Hol deinen Key auf <a href="https://app.runwayml.com/settings/api-keys" target="_blank" style="color:var(--cyan)">app.runwayml.com</a></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ph">💬 Video-Prompt</div>
+    <div class="pb">
+      <div>
+        <label>Beschreibe das Video</label>
+        <div class="prow">
+          <textarea id="vPrompt" placeholder="z.B. 'Cinematic drone shot flying over a futuristic city at night, neon lights, slow motion'"></textarea>
+          <button class="btn-icon" onclick="rndVid()" title="Zufalls-Prompt">🎲</button>
+        </div>
+      </div>
+      <div>
+        <label>Schnell-Tags</label>
+        <div class="tags">
+          <span class="tag" onclick="addT(this,'vPrompt')">cinematic</span>
+          <span class="tag" onclick="addT(this,'vPrompt')">slow motion</span>
+          <span class="tag" onclick="addT(this,'vPrompt')">drone shot</span>
+          <span class="tag" onclick="addT(this,'vPrompt')">tracking shot</span>
+          <span class="tag" onclick="addT(this,'vPrompt')">smooth camera</span>
+          <span class="tag" onclick="addT(this,'vPrompt')">4K quality</span>
+          <span class="tag" onclick="addT(this,'vPrompt')">golden hour</span>
+          <span class="tag" onclick="addT(this,'vPrompt')">epic atmosphere</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ph">🖼️ Startbild hochladen (Image-to-Video)</div>
+    <div class="pb">
+      <div class="upload-zone" id="vZone"
+           ondragover="dov(event,'vZone')" ondragleave="dol('vZone')" ondrop="dop(event,'vFile','vPrev','vZone')">
+        <input type="file" id="vFile" accept="image/*" onchange="prevImg('vFile','vPrev','vInfo','vClear')">
+        <div class="upload-icon">🎞️</div>
+        <div class="upload-text">Startbild hochladen (optional)</div>
+        <div class="upload-hint">Das Bild wird zum ersten Frame des Videos</div>
+        <img id="vPrev" class="upload-preview" alt="">
+      </div>
+      <div id="vInfo" style="font-size:.75rem;color:var(--muted);display:none"></div>
+      <button class="btn-sec" id="vClear" style="display:none" onclick="clearImg('vFile','vPrev','vInfo','vClear')">✕ Bild entfernen</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ph">⚙️ Video-Einstellungen</div>
+    <div class="pb">
+      <div class="row2">
+        <div>
+          <label>Dauer</label>
+          <select id="vDur">
+            <option value="5">5 Sekunden</option>
+            <option value="10" selected>10 Sekunden</option>
+            <option value="30">30 Sekunden</option>
+          </select>
+        </div>
+        <div>
+          <label>Seitenverhältnis</label>
+          <select id="vAspect">
+            <option value="16:9" selected>16:9 – Widescreen</option>
+            <option value="9:16">9:16 – Portrait</option>
+            <option value="4:3">4:3 – Standard</option>
+            <option value="1:1">1:1 – Quadrat</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label>Modell</label>
+          <select id="vModel">
+            <option value="gen4_turbo" selected>Gen-4 Turbo (schnell)</option>
+            <option value="gen4">Gen-4 (beste Qualität)</option>
+          </select>
+        </div>
+        <div>
+          <label>Bewegung</label>
+          <select id="vMotion">
+            <option value="2">Gering</option>
+            <option value="5" selected>Mittel</option>
+            <option value="8">Hoch</option>
+            <option value="10">Sehr hoch</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-gen vid" id="vBtn" onclick="genVideo()">🎬 30s Video generieren</button>
+
+</div><!-- /p-vid -->
+
+</div><!-- /left -->
+
+<!-- ═══════════════ RIGHT – Results ═══════════════ -->
+<div class="results">
+  <div class="rh">
+    <span id="rTitle">🎨 Ergebnisse</span>
+    <div id="rActions" style="display:flex;gap:8px"></div>
+  </div>
+  <div class="rb" id="rb">
+
+    <div class="empty" id="emptyState">
+      <div class="empty-icon">🎨</div>
+      <div style="font-size:.95rem;margin-bottom:6px">Noch keine Ergebnisse</div>
+      <div style="font-size:.78rem;opacity:.7">Gib einen Prompt ein und klicke auf „Generieren"</div>
+    </div>
+
+    <div class="loader" id="loader">
+      <div class="spin"></div>
+      <div style="color:var(--muted);font-size:.88rem" id="lText">Wird generiert...</div>
+      <div class="pbar"><div class="pfill"></div></div>
+      <div style="color:var(--cyan);font-size:.78rem;font-weight:600" id="lSub">Bitte warten</div>
+    </div>
+
+    <div id="imgRes" style="width:100%;display:none">
+      <div class="igrid c1" id="iGrid"></div>
+      <div style="margin-top:14px">
+        <div style="font-size:.72rem;color:var(--muted);margin-bottom:6px">Verlauf</div>
+        <div class="hstrip" id="hStrip"></div>
+      </div>
+    </div>
+
+    <div id="vidRes" style="width:100%;display:none">
+      <video class="vplayer" id="vPlayer" controls></video>
+      <div class="vactions">
+        <button class="btn-sec" onclick="dlVideo()">⬇️ Video herunterladen</button>
+        <button class="btn-sec" onclick="document.getElementById('vPlayer').requestFullscreen()">⛶ Vollbild</button>
+      </div>
+    </div>
+
+    <div id="msgBox" style="width:100%;display:none"></div>
+
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ─── State ───
+let curTab='img', history=[], vidUrl='', startFrame=null;
+
+// ─── Tabs ───
+function switchTab(t){
+  curTab=t;
+  document.getElementById('t-img').classList.toggle('active',t==='img');
+  document.getElementById('t-vid').classList.toggle('active',t==='vid');
+  document.getElementById('p-img').style.display=t==='img'?'':'none';
+  document.getElementById('p-vid').style.display=t==='vid'?'':'none';
+  resetRes();
+}
+
+// ─── Results helpers ───
+function resetRes(){
+  show('emptyState');hide('loader');hide('imgRes');hide('vidRes');hide('msgBox');
+  document.getElementById('rActions').innerHTML='';
+}
+function showLoader(t,s){
+  hide('emptyState');document.getElementById('loader').classList.add('on');
+  hide('imgRes');hide('vidRes');hide('msgBox');
+  document.getElementById('lText').textContent=t||'Wird generiert...';
+  document.getElementById('lSub').textContent=s||'Bitte warten';
+}
+function showMsg(cls,html){
+  document.getElementById('loader').classList.remove('on');
+  show('msgBox');
+  document.getElementById('msgBox').innerHTML=`<div class="alert ${cls}">${html}</div>`;
+}
+function show(id){document.getElementById(id).style.display=''}
+function hide(id){document.getElementById(id).style.display='none'}
+
+// ─── Aspect → dimensions ───
+function dims(a){return({
+  '1:1':[1024,1024],'16:9':[1792,1008],'9:16':[1008,1792],'4:3':[1344,1008],'3:4':[1008,1344]
+})[a]||[1024,1024]}
+
+// ─── Build prompt ───
+function buildPrompt(){
+  const base=document.getElementById('iPrompt').value.trim();
+  const style=document.getElementById('iStyle').value;
+  const qual=document.getElementById('iQual').value;
+  return [base,style,qual].filter(Boolean).join(', ');
+}
+
+// ─── Generate Images ───
+async function genImages(){
+  const prompt=document.getElementById('iPrompt').value.trim();
+  if(!prompt){showMsg('aw','⚠️ Bitte gib einen Prompt ein.');return}
+  const count=parseInt(document.getElementById('iCount').value);
+  const aspect=document.getElementById('iAspect').value;
+  const model=document.getElementById('iModel').value;
+  const apiKey=document.getElementById('iApiKey').value.trim();
+  const [w,h]=dims(aspect);
+  const full=buildPrompt();
+
+  document.getElementById('iBtn').disabled=true;
+  showLoader('Bilder werden generiert...',`${count} Bild${count>1?'er':''} · ${aspect} · ${model}`);
+
+  // Try Google Imagen 4 if key provided
+  if(apiKey&&apiKey.startsWith('AIza')){
+    try{
+      await genGoogle(prompt,count,aspect,apiKey);
+      document.getElementById('iBtn').disabled=false;
+      return;
+    }catch(e){
+      console.warn('Google Imagen failed:',e.message);
+      document.getElementById('lSub').textContent='Google Imagen nicht verfügbar – nutze Pollinations...';
+    }
+  }
+
+  // Pollinations.AI
+  try{
+    await genPollinations(full,count,w,h,model);
+  }catch(e){
+    showMsg('ae',`❌ Fehler: ${e.message}`);
+  }
+  document.getElementById('iBtn').disabled=false;
+}
+
+async function genPollinations(prompt,count,w,h,model){
+  const neg=document.getElementById('iNeg').value.trim();
+  const imgs=[];
+  for(let i=0;i<count;i++){
+    document.getElementById('lSub').textContent=`Generiere Bild ${i+1} von ${count}...`;
+    const seed=Math.floor(Math.random()*999999);
+    const p=new URLSearchParams({width:w,height:h,model,nologo:'true',enhance:'true',seed});
+    if(neg)p.set('negative_prompt',neg);
+    const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?${p}`;
+    const r=await fetch(url);
+    if(!r.ok)throw new Error(`HTTP ${r.status}`);
+    const blob=await r.blob();
+    imgs.push({url:URL.createObjectURL(blob),seed,prompt});
+  }
+  displayImgs(imgs,count);
+}
+
+async function genGoogle(prompt,count,aspect,key){
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${key}`,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({instances:[{prompt}],parameters:{sampleCount:count,aspectRatio:aspect,personGeneration:'allow_adult'}})
+  });
+  const d=await r.json();
+  if(d.error)throw new Error(d.error.message);
+  const imgs=(d.predictions||[]).map(p=>({url:`data:image/png;base64,${p.bytesBase64Encoded}`,seed:0,prompt}));
+  displayImgs(imgs,imgs.length);
+}
+
+function displayImgs(imgs,count){
+  document.getElementById('loader').classList.remove('on');
+  show('imgRes');hide('msgBox');
+  const g=document.getElementById('iGrid');
+  g.className=`igrid c${Math.min(count,4)}`;
+  g.innerHTML='';
+  imgs.forEach((img,i)=>{
+    const c=document.createElement('div');
+    c.className='icard';
+    c.innerHTML=`<img src="${img.url}" alt="Bild ${i+1}" loading="lazy">
+    <div class="iactions">
+      <button class="iab dl" onclick="dlImg('${img.url}',${i+1})">⬇️ Download</button>
+      <button class="iab tv" onclick="toVideo('${img.url}')">🎬 → Video</button>
+      <button class="iab fs" onclick="openFull('${img.url}')">⛶</button>
+    </div>`;
+    g.appendChild(c);
+    history.unshift(img.url);
+    if(history.length>20)history.pop();
+  });
+  updateHistory();
+  document.getElementById('rActions').innerHTML=`<button class="btn-sec" onclick="genImages()" style="font-size:.75rem;padding:5px 11px">🔄 Neu</button>`;
+}
+
+function updateHistory(){
+  document.getElementById('hStrip').innerHTML=history.slice(0,10).map(u=>`<img src="${u}" class="hthumb" onclick="openFull('${u}')" alt="">`).join('');
+}
+
+// ─── Download image ───
+function dlImg(url,idx){
+  const a=document.createElement('a');a.href=url;a.download=`ai-bild-${idx}-${Date.now()}.jpg`;a.click();
+}
+
+// ─── Fullscreen ───
+function openFull(url){document.getElementById('fsi').src=url;document.getElementById('fso').classList.add('on')}
+function closeFull(){document.getElementById('fso').classList.remove('on')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFull()});
+
+// ─── Send to video ───
+function toVideo(url){
+  switchTab('vid');
+  startFrame=url;
+  const p=document.getElementById('vPrev');
+  p.src=url;p.style.display='block';
+  document.getElementById('vClear').style.display='';
+  showMsg('as','✅ Bild als Video-Startframe übernommen. Gib einen Prompt ein und generiere das Video.');
+  hide('emptyState');
+}
+
+// ─── Generate Video ───
+async function genVideo(){
+  const key=document.getElementById('vApiKey').value.trim();
+  const prompt=document.getElementById('vPrompt').value.trim();
+  if(!key){showMsg('aw','⚠️ Bitte gib deinen Runway ML API Key ein.');return}
+  if(!prompt){showMsg('aw','⚠️ Bitte gib einen Video-Prompt ein.');return}
+
+  const dur=parseInt(document.getElementById('vDur').value);
+  const ratio=document.getElementById('vAspect').value;
+  const model=document.getElementById('vModel').value;
+  const motion=parseInt(document.getElementById('vMotion').value);
+
+  document.getElementById('vBtn').disabled=true;
+  showLoader('Video wird generiert...','Runway ML · kann 1–3 Minuten dauern');
+
+  try{
+    const body={model,promptText:prompt,ratio,duration:dur,motionScore:motion};
+    if(startFrame)body.promptImage=startFrame;
+
+    const cr=await fetch('https://api.dev.runwayml.com/v1/image_to_video',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`,'X-Runway-Version':'2024-11-06'},
+      body:JSON.stringify(body)
+    });
+    const cd=await cr.json();
+    if(!cr.ok)throw new Error(cd.message||cd.error||'API Fehler');
+    if(!cd.id)throw new Error('Keine Task-ID erhalten');
+    await pollVideo(cd.id,key);
+  }catch(e){
+    showMsg('ae',`❌ Fehler: ${e.message}<br><br>Stelle sicher, dass dein Runway ML API Key korrekt ist und du ausreichend Credits hast.`);
+  }
+  document.getElementById('vBtn').disabled=false;
+}
+
+async function pollVideo(id,key){
+  for(let i=0;i<120;i++){
+    await new Promise(r=>setTimeout(r,5000));
+    const r=await fetch(`https://api.dev.runwayml.com/v1/tasks/${id}`,{
+      headers:{'Authorization':`Bearer ${key}`,'X-Runway-Version':'2024-11-06'}
+    });
+    const d=await r.json();
+    const s=d.status,p=Math.round((d.progress||0)*100);
+    document.getElementById('lSub').textContent=`Status: ${s} · ${p}% · Versuch ${i+1}`;
+    if(s==='SUCCEEDED'){const u=d.output?.[0];if(u){displayVideo(u);return}}
+    if(s==='FAILED')throw new Error(`Fehlgeschlagen: ${d.failure||'Unbekannt'}`);
+  }
+  throw new Error('Timeout: Generierung dauert zu lange');
+}
+
+function displayVideo(url){
+  vidUrl=url;
+  document.getElementById('loader').classList.remove('on');
+  show('vidRes');
+  document.getElementById('vPlayer').src=url;
+  document.getElementById('vPlayer').load();
+  document.getElementById('rActions').innerHTML=`<button class="btn-sec" onclick="dlVideo()" style="font-size:.75rem;padding:5px 11px">⬇️ Download</button>`;
+}
+function dlVideo(){
+  if(!vidUrl)return;
+  const a=document.createElement('a');a.href=vidUrl;a.download=`ai-video-${Date.now()}.mp4`;a.click();
+}
+
+// ─── Upload helpers ───
+function prevImg(inp,prev,info,clr){
+  const f=document.getElementById(inp).files[0];
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const p=document.getElementById(prev);p.src=e.target.result;p.style.display='block';
+    document.getElementById(clr).style.display='';
+    const i=document.getElementById(info);
+    if(i){i.style.display='';i.textContent=`📎 ${f.name} (${(f.size/1024/1024).toFixed(1)} MB)`}
+    if(inp==='vFile')startFrame=e.target.result;
+  };
+  r.readAsDataURL(f);
+}
+function clearImg(inp,prev,info,clr){
+  document.getElementById(inp).value='';
+  const p=document.getElementById(prev);p.src='';p.style.display='none';
+  document.getElementById(clr).style.display='none';
+  const i=document.getElementById(info);if(i)i.style.display='none';
+  if(inp==='vFile')startFrame=null;
+}
+function dov(e,z){e.preventDefault();document.getElementById(z).classList.add('dov')}
+function dol(z){document.getElementById(z).classList.remove('dov')}
+function dop(e,inp,prev,z){
+  e.preventDefault();dol(z);
+  const f=e.dataTransfer.files[0];
+  if(f&&f.type.startsWith('image/')){
+    const dt=new DataTransfer();dt.items.add(f);
+    document.getElementById(inp).files=dt.files;
+    const clr=inp==='iFile'?'iClear':'vClear';
+    const info=inp==='iFile'?'iInfo':'vInfo';
+    prevImg(inp,prev,info,clr);
+  }
+}
+
+// ─── Tags ───
+function addT(el,ta){
+  const v=el.textContent.trim(),t=document.getElementById(ta);
+  if(!t.value.includes(v))t.value=t.value?t.value+', '+v:v;
+}
+
+// ─── Collapsible ───
+function toggleColl(bodyId,arrId){
+  document.getElementById(bodyId).classList.toggle('open');
+  document.getElementById(arrId).classList.toggle('open');
+}
+
+// ─── Random prompts ───
+const IP=[
+  'Futuristic Tokyo at night, neon reflections on wet streets, cinematic, 8K ultra detailed',
+  'A majestic wolf pack running through a snowy forest at dawn, golden light, photorealistic',
+  'Underwater city of Atlantis, bioluminescent creatures, deep ocean, cinematic lighting',
+  'Dragon flying over a medieval castle at sunset, epic fantasy, dramatic clouds',
+  'Astronaut floating in space with Earth in background, photorealistic, 8K',
+  'Ancient Egyptian temple at sunrise, golden hour, cinematic photography',
+  'Cyberpunk street market in Hong Kong 2077, neon signs, rain, ultra detailed',
+  'Enchanted forest with glowing mushrooms and fairies, magical atmosphere',
+  'Samurai warrior in cherry blossom garden, traditional Japanese art style',
+  'Deep space nebula with colorful gas clouds and stars, NASA photography style',
+  'Steampunk airship fleet over Victorian London, dramatic storm clouds',
+  'Mermaid in crystal clear tropical ocean, underwater photography, 4K',
+  'A lone wolf howling at the full moon on a cliff, dramatic lighting, 4K',
+  'Crystal palace in the clouds, fantasy architecture, golden sunset',
+  'Tiger walking through a misty jungle at dawn, photorealistic, 8K',
+];
+const VP=[
+  'Cinematic drone shot flying over a futuristic city at night, neon lights reflecting on wet streets',
+  'A wolf running through a snowy forest in slow motion, golden sunlight through trees',
+  'Ocean waves crashing on rocky cliffs at sunset, slow motion, cinematic',
+  'Time-lapse of storm clouds forming over mountains, dramatic lightning',
+  'Camera slowly orbiting around a glowing crystal in a dark cave',
+  'Astronaut floating in space, Earth rotating slowly in background, cinematic',
+  'Cherry blossom petals falling in slow motion, Japanese garden, golden hour',
+];
+function rndImg(){document.getElementById('iPrompt').value=IP[Math.floor(Math.random()*IP.length)]}
+function rndVid(){document.getElementById('vPrompt').value=VP[Math.floor(Math.random()*VP.length)]}
+
+// ─── Init ───
+rndImg();
+</script>
+</body>
+</html>
